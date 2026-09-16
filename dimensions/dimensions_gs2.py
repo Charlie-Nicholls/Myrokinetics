@@ -599,4 +599,4 @@ class beta(dimension):
 		nml['knobs']['beta'] = val
 		return nml
 
-dimensions_list = [psiN,beta_prime,shear,ky,theta0,kx,nperiod,ntheta,bakdif,fexpr,delt,vnewk,tprim,fprim,mass,nx,ny,y0,jtwist,cfl,g_exb,qinp,beta,absolute_tolerance,relative_tolerance,write_fluxes,beta]
+dimensions_list = [psiN,beta,beta_prime,shear,ky,theta0,kx,nperiod,ntheta,bakdif,fexpr,delt,vnewk,tprim,fprim,mass,nx,ny,y0,jtwist,cfl,g_exb,qinp,beta,absolute_tolerance,relative_tolerance,write_fluxes]
