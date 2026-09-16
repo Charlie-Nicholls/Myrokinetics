@@ -447,8 +447,10 @@ class myro_read(object):
 			for run_id in run_ids:
 				if self.data['gyro'][run_id]['ky'] in kys:
 					self.data['gyro'][run_id]['ql_norm'] = ql_norms[kys.index(self.data['gyro'][run_id]['ky'])]
+					self.data['gyro'][run_id]['ql_flex'] = ql_norms[kys.index(self.data['gyro'][run_id]['ky'])]
 				else:
 					self.data['gyro'][run_id]['ql_norm'] = nan
+					self.data['gyro'][run_id]['ql_flex'] = nan
 			
 		self.data['quasilinear'] = qls
 		self.data['_quasilinear_keys'] = ql_keys
@@ -837,11 +839,6 @@ class myro_read(object):
 			print("ERROR: run and indexes can not both be None")
 			return
 
-		if filename is None:
-			filename = f"itteration_{self.inputs['itteration']}.in"
-		if self.inputs['gk_code'] == 'CGYRO':
-			filename = "inputs.cgyro"
-
 		if run is None:
 			if len(indexes) != len(self.inputs.dimensions):
 				print(f"ERROR: indexes must be of length {len(self.dimensions)}, {[self.inputs.dim_order]}")
@@ -864,7 +861,7 @@ class myro_read(object):
 		if not nml:
 			return
 		
-		self.eqbm.write_nml(nml, os.path.join(directory,filename))
+		self.eqbm.write_nml(nml, directory = directory,filename = filename)
 		print(f"Created {filename} at {directory}")
 	
 	def merge_myro(self, myro, verify = True):

@@ -584,5 +584,19 @@ class write_fluxes(dimension):
 		nml['gs2_diagnostics_knobs']['write_fluxes'] = val
 		return nml
 
+class beta(dimension):
+	def __init__(self, values = None, mini = None, maxi = None, num = None, option = None):
+		super().__init__(values = values, mini = mini, maxi = maxi, num = num, option = option)
 
-dimensions_list = [psiN,beta_prime,shear,ky,theta0,kx,nperiod,ntheta,bakdif,fexpr,delt,vnewk,tprim,fprim,mass,nx,ny,y0,jtwist,cfl,g_exb,qinp,beta,absolute_tolerance,relative_tolerance,write_fluxes]
+	name_keys = ['beta']
+	axis_label = 'beta'
+	valid_options = []
+
+	def sub_validate(self, values):
+		return values
+
+	def edit_nml(self, nml, val):
+		nml['knobs']['beta'] = val
+		return nml
+
+dimensions_list = [psiN,beta_prime,shear,ky,theta0,kx,nperiod,ntheta,bakdif,fexpr,delt,vnewk,tprim,fprim,mass,nx,ny,y0,jtwist,cfl,g_exb,qinp,beta,absolute_tolerance,relative_tolerance,write_fluxes,beta]

@@ -20,13 +20,14 @@ default_settings = {"plot_type": "2D",
 		"contour_value": 'eqbm',
 		"contour_margin_per": 1,
 		"alpha": False,
-		"options": [False,False,False,True,False,False],
+		"options": [False,False,False,True,False,False,True],
 		"fontsizes": {"title": 13, "ch_box": 8,"axis": 17,"suptitle": 20},
 		"visible": {"z_slider": True, "op_box": True, "suptitle": True, "title": True},
 		"cdict": {"red": ((0.0, 1, 1),(1.0, 0.8, 0.8)),
 			"green": ((0.0, 1, 1),(1.0, 0.0, 0.0)),
 			"blue": ((0.0, 1, 1),(1.0, 0.0, 0.0))},
 		"marker": {"size": 8, "width": 3},
+		"ibm_val": 1000,
 }
 
 slider_settings = {"slider_1": {"axis": [0.15, 0.01, 0.5, 0.03]},
@@ -42,7 +43,7 @@ class plot_2d(object):
 		settings['reader'] = self.reader.filename
 		
 		self._valid_eqbm_styles = ["title",0,"split",1,"point",2,"title numless",3,"point numless",4]
-		self._options = ["Show ID","Global Axis Limits","Global Colourbar","Show Equillibrium","Show Ideal","Draw Contour"]
+		self._options = ["Show ID","Global Axis Limits","Global Colourbar","Show Equillibrium","Show Ideal","Draw Contour","Overwrite IBM"]
 
 		self.settings = {}
 		defaults = deepcopy(default_settings)
@@ -88,11 +89,15 @@ class plot_2d(object):
 		self.dims = [x for x in self.reader.inputs.dim_order if x not in [self['x_axis_type'],self['y_axis_type'],self['z_axis_type']]]
 		for dim in [x for x in self.dims if x not in self.settings['run']]:
 			self.settings['run'][dim] = self.reader.dimensions[dim].values[0]
+
+		self.ch_axes = axes([0.75, 0.01, 0.09, 0.09],frame_on = False,visible=self['visible']['op_box'])
+		self.options = CheckButtons(self.ch_axes, self._options, self['options'])
+		self.options.on_clicked(self.draw_fig)
+		self.set_options_fontsize(self['fontsizes']['ch_box'])
 		
 		self._load_x_axis(self['x_axis_type'])
 		self._load_y_axis(self['y_axis_type'])
 		self._load_z_axis(self['z_axis_type'])
-		self.calculate_z()
 		
 		if self.sliders in [None,'seperate']:
 			self.fig.subplots_adjust(bottom=0.15)
@@ -107,12 +112,6 @@ class plot_2d(object):
 		self.cmap = LinearSegmentedColormap('WhRd', self.settings['cdict'])
 		blank_norm = Normalize(vmin=-1,vmax=1)
 		self.cbar = colorbar(ScalarMappable(norm = blank_norm), ax = self.ax)
-		
-		self.ch_axes = axes([0.75, 0.01, 0.09, 0.09],frame_on = False,visible=self['visible']['op_box'])
-		self.options = CheckButtons(self.ch_axes, self._options, self['options'])
-		self.options.on_clicked(self.draw_fig)
-		self.set_options_fontsize(self['fontsizes']['ch_box'])
-		
 		
 		self._sliders = {}
 		self.z_axes = axes([0.9, 0.13, 0.01, 0.73],visible=self['visible']['z_slider'])
@@ -166,14 +165,14 @@ class plot_2d(object):
 		self.draw_fig()
 	
 	def _load_z_axis(self, axis_type):
-		if axis_type not in ['growth_rate','growth_rate_norm','mode_frequency','quasilinear','ql_norm','ql_metric','heat_flux_tot','heat_flux','sum_growth_rate_ky2']:
+		if axis_type not in ['growth_rate','growth_rate_norm','mode_frequency','quasilinear','ql_norm','ql_metric','heat_flux_tot','heat_flux','sum_growth_rate_ky2','ql_flex']:
 			print("ERROR: axis_type not found, valid types ['growth_rate','growth_rate_norm','ql_norm','ql_metric','mode_frequency','heat_flux_tot','heat_flux',sum_growth_rate_ky2']")
 			return
 			
 		self.settings['z_axis_type'] = axis_type
 		if axis_type in ['quasilinear','heat_flux_tot'] and 'ky' in self['run']:
 			del(self.settings['run']['ky'])
-		self.calculate_z()
+		
 		
 		if axis_type in ['growth_rate']:
 			self._z_axis_label = r'$\gamma$'
@@ -204,7 +203,12 @@ class plot_2d(object):
 		elif axis_type in ['heat_flux']:
 			self._z_axis_label = "Heat Flux"
 		elif axis_type in ['sum_growth_rate_ky2']:
-                        self._z_axis_label = r'$\u222B\gamma/k_{y}^{2}$'
+			self._z_axis_label = r'$\u222B\gamma/k_{y}^{2}$'
+		elif axis_type in ['ql_flex']:
+			self._z_axis_label = 'Custom QL Metric'
+			self.make_adjustable()
+			self.ql_scale = None
+		self.calculate_z()
 			
 	def set_z_axis_type(self, axis_type):
 		self._load_z_axis(axis_type)
@@ -315,6 +319,32 @@ class plot_2d(object):
 		else:
 			print("ERROR: contour_margin_per must be > 0 and <= 100")
 
+	def make_ql_flex(self, flex=None, mul=1):
+		self.ql_adjustable = True
+		self.ql_scale = None
+		self.settings['z_axis_type'] = 'ql_flex'
+		self.ql_flex(flex=flex,mul=mul)
+
+	def ql_flex(self, flex=None, mul = 40):
+		for r in self.reader.get_all_runs():
+			rid = self.reader.get_run_id(r)
+			if rid is not None and flex is not None:
+				self.reader.data['gyro'][rid]['ql_flex'] = flex(r,self.reader,mul=mul)
+			elif rid is not None:
+				self.reader.data['gyro'][rid]['ql_flex'] = self._flex(r,mul=mul)
+		self.calculate_z()
+		self.draw_fig()
+
+	def _flex(self,r,mul=1):
+		ky = r['ky']
+		
+		if ky < 0.1:
+			return 0
+		elif 0.1 <= ky <= 1:
+			return self.reader('ql_norm',r)
+		else:
+			return self.reader('growth_rate_ky2',r)*mul
+
 	def make_adjustable(self):
 		self.ql_adjustable = True
 		self.kys = self.reader['ky']
@@ -360,6 +390,16 @@ class plot_2d(object):
 	
 	def calculate_z(self):
 		z = full((len(self.reader.dimensions[self['x_axis_type']]),len(self.reader.dimensions[self['y_axis_type']])),nan)
+		if self.options.get_status()[6]:
+			if 'psin' in self['run']:
+				psiN = self['run']['psin']
+			else:
+				psiN = self.reader.single_parameters['psin'].values[0]
+			if 'theta0' in self['run']:
+				theta0 = self['run']['theta0']
+			else:
+				theta0 = list(self.reader.data['_ideal_keys']['theta0'].keys())[0]
+			irun_id = self.reader.get_run_id(run={'psin': psiN,'theta0': theta0}, keys='_ideal_keys')
 		for x_id, x_value in enumerate(self.x_axis):
 			for y_id, y_value in enumerate(self.y_axis):
 				run = self['run'].copy()
@@ -377,6 +417,8 @@ class plot_2d(object):
 						run['ky'] = ky
 						if self['z_axis_type'] == 'quasilinear':
 							ql = self.reader('ql_norm',run)
+						elif self['z_axis_type'] == 'ql_flex':
+							ql = self.reader('ql_flex',run)
 						elif self['z_axis_type'] == 'heat_flux_tot':
 							ql = self.reader('heat_flux',run)
 						elif self['z_axis_type'] == 'sum_growth_rate_ky2':
@@ -390,6 +432,13 @@ class plot_2d(object):
 					z[x_id][y_id] = trapz(qls,kys2)
 				else:
 					z[x_id][y_id] = self.reader(self['z_axis_type'],run)
+					
+				if self.options.get_status()[6] and irun_id:
+					idata = self.reader.data['ideal'][irun_id]
+					bp = abs(array(idata['beta_prime']) - run['beta_prime']).argmin()
+					sh = abs(array(idata['shear']) - run['shear']).argmin()
+					if idata['stabilities'][sh][bp] == 1:
+						z[x_id][y_id] = self['ibm_val']
 		z = transpose(z)
 		self.z_axis = z
 		self._z_max = amax(abs(array(z)[isfinite(z)]))
@@ -501,7 +550,7 @@ class plot_2d(object):
 				idata = self.reader.data['ideal'][run_id]
 				x_axis_type = self['x_axis_type'] if not self['alpha'] else 'alpha'
 				self.ax.contourf(idata[x_axis_type], idata[self['y_axis_type']], idata['stabilities'], [0.01,0.99], colors = ('k'))
-				handles.append(Line2D([0,1],[0.5,0.5],color='k',label="Ideal Boundary"))
+				handles.append(Line2D([0,1],[0.5,0.5],color='k',label="Ideal Boundary"))	
 			else:
 				self.ax.text(0.5,0.5,"No Ideal Data",ha='center',va='center',transform=self.ax.transAxes,color='k')
 
