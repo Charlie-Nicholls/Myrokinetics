@@ -9,5 +9,6 @@ from .geqdsk_interpolate import geqdsk_interpolator as interp_geq
 from .inputs import scan_inputs
 from .box import convert_box_to_myro
 from .plots import plot, open_plot
+from .fingerprinting import fingerprint
 
-__all__ = ["myro", "myro_scan","readp","readg","readnc","equilibrium","interp_peq","interp_geq","scan_inputs","convert_box_to_myro","plot","open_plot"]
+__all__ = ["myro", "myro_scan","readp","readg","readnc","equilibrium","interp_peq","interp_geq","scan_inputs","convert_box_to_myro","plot","open_plot","fingerprint"]

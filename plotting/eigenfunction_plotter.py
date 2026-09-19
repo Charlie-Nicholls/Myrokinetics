@@ -114,6 +114,7 @@ class plot_eigen(object):
 						
 		self._tmin = 4
 		self._tmax = 6
+		self._legend_loc = 0
 
 		ion()
 		show()
@@ -247,7 +248,7 @@ class plot_eigen(object):
 					self.ax.plot(theta,imag(field_norm),color=self['colours']['imag'],label="imaginary")
 				if self['visible']['absolute']:
 					self.ax.plot(theta,[abs(x) for x in field_norm],color=self['colours']['absolute'],linestyle='--',label="absolute")
-				self.ax.legend(loc=0)
+				self.ax.legend(loc=self._legend_loc)
 			else:
 				self.ax.plot(theta,field,'r')
 
@@ -281,10 +282,11 @@ class plot_eigen(object):
 						pr = pearsonr(t[-nt:],log(phi2[-nt:]))
 						omega = self.reader('omega',run)
 						
-						self.ax.plot(t[-nt:],exp(array(t[-nt:])*fit[0] + fit[1]),'r',label=f"GR = {fitgr:+.2e}\nR = {pr[0]:.4f}")
-						self.ax.text(0.01,0.99,f"GR: {self.reader('growth_rate',run):+.2e}\nOmega[-1]: {imag(omega[-1]):+.2e}",ha='left',va='top',transform=self.ax.transAxes,fontsize=self['fontsizes']['legend'])
+						self.ax.plot(t[-nt:],exp(array(t[-nt:])*fit[0] + fit[1]),'r',label=f"GS2 GR: {imag(omega[-1]):+.2e}\nFitted GR: {fitgr:+.2e}\nPearson-r: {pr[0]:.4f}")
+						#self.ax.text(0.01,0.99,f"GR: {self.reader('growth_rate',run):+.2e}\nGS2 Out: {imag(omega[-1]):+.2e}",ha='left',va='top',transform=self.ax.transAxes,fontsize=self['fontsizes']['legend'])
 						self.ax.set_xlabel(f"Time ({len(t)} steps) | nt = {nt}")
-						self.ax.legend(loc=1,fontsize=self['fontsizes']['legend'])
+						
+						self.ax.legend(loc=self._legend_loc,fontsize=self['fontsizes']['legend'])
 				
 				if self['var'] == 'phi2' and self.options.get_status()[0] and self.reader.inputs['nonlin']:
 					lt = int(self._tmin/(t[1]-t[0]))
@@ -293,8 +295,8 @@ class plot_eigen(object):
 					fitgr = fit[0]/2
 					pr = pearsonr(t[lt:ut],log(phi2[lt:ut]))
 					
-					self.ax.plot(t[lt:ut],exp(array(t[lt:ut])*fit[0] + fit[1]),'r',label=f"GR = {fitgr:+.2e}\nR = {pr[0]:.4f}")
-					self.ax.legend(loc=1,fontsize=self['fontsizes']['legend'])
+					self.ax.plot(t[lt:ut],exp(array(t[lt:ut])*fit[0] + fit[1]),'r',label=f"Fittd GR = {fitgr:+.2e}\nPearson-R = {pr[0]:.4f}")
+					self.ax.legend(loc=self._legend_loc,fontsize=self['fontsizes']['legend'])
 		
 		if self.verify is not None and self['visible']['verify']:
 			bad = []
@@ -313,7 +315,7 @@ class plot_eigen(object):
 			if self['var'] == 'bpar' and run_id in self.verify['apar']:
 				bad.append('bpar')
 			if bad:
-				self.ax.text(0.01,0.01,f"BAD RUN: {str(bad)[1:-1]}",ha='left',va='bottom',transform=self.ax.transAxes,color='r')
+				self.ax.text(0.01,0.01,f"RUN ERROR: {str(bad)[1:-1]}",ha='left',va='bottom',transform=self.ax.transAxes,color='r')
 
 		self.fig.set_figwidth(self.settings['fig_size']['width'])
 		self.fig.set_figheight(self.settings['fig_size']['height'])

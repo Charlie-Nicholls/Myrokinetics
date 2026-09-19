@@ -47,6 +47,14 @@ class myro_read(object):
 			key = 'norm_gr'
 		elif key in ['abs_growth_rate','absolute_gr','absolute_growth_rate']:
 			key = 'abs_gr'
+			
+		if key in ['heat_flux','part_flux']:
+			es = self(f"es_{key}",run)
+			ap = self(f"ap_{key}",run)
+			bp = self(f"bp_{key}",run)
+			if not any([x is None for x in [es,ap,bp]]):
+				return es + ap + bp
+			else: return None
 		
 		if key in ['quasilinear','norm_gr','abs_gr']:
 			if f"_{key}_keys" not in self.data.keys():
@@ -423,7 +431,7 @@ class myro_read(object):
 		else:
 			return list(group_keys)[0]
 	
-	def calculate_ql(self):
+	def calculate_ql(self,mul=1):
 		#reexclude theta0 when ql calculation is updated in line 322 & 327 & 330 & 56 & plotters
 		from .quasilinear import QL
 		from uuid import uuid4
@@ -445,9 +453,15 @@ class myro_read(object):
 			ql, [ql_norms,kys] = QL(run_ids,self, returnlist = True)
 			qls[ql_key] = ql
 			for run_id in run_ids:
-				if self.data['gyro'][run_id]['ky'] in kys:
+				ky = self.data['gyro'][run_id]['ky']
+				if ky in kys:
 					self.data['gyro'][run_id]['ql_norm'] = ql_norms[kys.index(self.data['gyro'][run_id]['ky'])]
-					self.data['gyro'][run_id]['ql_flex'] = ql_norms[kys.index(self.data['gyro'][run_id]['ky'])]
+					if ky < 0.1:
+						 self.data['gyro'][run_id]['ql_flex'] = 0
+					elif 0.1 <= ky <= 1:
+						self.data['gyro'][run_id]['ql_flex'] = self.data['gyro'][run_id]['ql_norm']
+					else:
+						self.data['gyro'][run_id]['ql_flex'] = self.data['gyro'][run_id]['growth_rate']*mul/ky**2
 				else:
 					self.data['gyro'][run_id]['ql_norm'] = nan
 					self.data['gyro'][run_id]['ql_flex'] = nan

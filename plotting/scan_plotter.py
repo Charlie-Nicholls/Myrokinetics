@@ -27,6 +27,9 @@ default_settings = {"plot_type": "Scan",
 		"cdict": {'red':  ((0.0, 0.0, 0.0),(0.5, 1, 1),(1.0, 0.8, 0.8)),
 			'green':  ((0.0, 0.8, 0.8),(0.5, 1, 1),(1.0, 0.0, 0.0)),
 			'blue': ((0.0, 0.0, 0.0),(0.5, 1, 1),(1.0, 0.0, 0.0))},
+		"cdict2": {'red': ((0.0, 0.4, 0.4),(0.4999, 0.8, 0.8),(0.50, 1.0, 1.0),(0.5001, 1.0, 1.0),(1.0, 0.9, 0.9)),
+			'green': ((0.0, 0.1, 0.1),(0.4999, 0.6, 0.6),(0.50, 1.0, 1.0),(0.5001, 1.0, 1.0),(1.0, 0.75, 0.75)),
+			'blue': ((0.0, 0.5, 0.5),(0.4999, 0.9, 0.9),(0.50, 1.0, 1.0),(0.5001, 0.7, 0.7),(1.0, 0.0, 0.0))},
 }
 
 slider_settings = {"slider_1": {"axis": [0.15, 0.01, 0.5, 0.03]},
@@ -115,6 +118,7 @@ class plot_scan(object):
 		self.sliders.add_plot(self)
 		
 		self.cmap = LinearSegmentedColormap('GnRd', self['cdict'])
+		self.cmap2 = LinearSegmentedColormap('YlPu', self['cdict2'])
 		blank_norm = Normalize(vmin=-1,vmax=1)
 		self.cbar_mf = colorbar(ScalarMappable(norm = blank_norm), ax = self.ax[1])
 		self.cbar_gr = colorbar(ScalarMappable(norm = blank_norm), ax = self.ax[0])
@@ -363,6 +367,11 @@ class plot_scan(object):
 		self.settings['cdict'] = cdict
 		self.cmap = LinearSegmentedColormap('User', self.settings['cdict'])
 		self.draw_fig()
+
+	def set_cdict2(self, cdict):
+		self.settings['cdict2'] = cdict
+		self.cmap2 = LinearSegmentedColormap('User', self.settings['cdict2'])
+		self.draw_fig()
 	
 	def draw_fig(self, val = None):
 		handles = []
@@ -468,8 +477,8 @@ class plot_scan(object):
 		mfmin = 0 if z2_type == 'parity' else -mfmax 
 		norm_mf = Normalize(vmin=mfmin,vmax=mfmax)
 		self.settings['mf_slider']['scale'] = self._sliders['mf_slider'].val
-		self.cbar_mf.update_normal(ScalarMappable(norm = norm_mf))
-		self.ax[1].pcolormesh(x_axis, y_axis, z_mf, norm = norm_mf)
+		self.cbar_mf.update_normal(ScalarMappable(norm = norm_mf, cmap = self.cmap2))
+		self.ax[1].pcolormesh(x_axis, y_axis, z_mf, cmap = self.cmap2, norm = norm_mf)
 		
 		if status[0]:
 			sym_x = []
@@ -592,7 +601,7 @@ class plot_scan(object):
 			self.ax[1].plot(na_x, na_y, 'kX')
 
 		if len(handles) > 0:
-                        self.ax[0].legend(ncol = len(handles), handles = handles, bbox_to_anchor= (0,1.02),loc = "lower left", fontsize = self['fontsizes']['title'], frameon = False)
-                        self.ax[0].legend_.set_visible(self['visible']['legend'])
+			self.ax[0].legend(ncol = len(handles), handles = handles, bbox_to_anchor= (0,1.02),loc = "lower left", fontsize = self['fontsizes']['title'], frameon = False)
+			self.ax[0].legend_.set_visible(self['visible']['legend'])
 		
 		self.fig.canvas.draw_idle()

@@ -294,8 +294,8 @@ fi'''
 			if self.inputs['non_linear'] == True:
 				only = only | set({'heat_flux_tot'})
 			if self.inputs['write_fluxes'] == True:
-				only = only | set({'part_flux_diff_by_mode','heat_flux_diff_by_mode'})
-			data_keys = ['growth_rate','mode_frequency','omega','phi','bpar','apar','epar','phi2','parity','ql_metric','part_flux_diff','heat_flux_diff']
+				only = only | set({'total_es_part_flux', 'total_apar_part_flux', 'total_bpar_part_flux', 'total_total_es_heat_flux', 'total_apar_heat_flux', 'total_apar_heat_flux'})
+			data_keys = ['growth_rate','mode_frequency','omega','phi','bpar','apar','epar','phi2','parity','ql_metric','es_part_flux', 'apar_part_flux', 'bpar_part_flux', 'es_heat_flux', 'apar_heat_flux', 'apar_heat_flux']
 			group_keys = ['phi2_avg','t','theta', 'gds2', 'jacob','heat_flux_tot','phi2_by_kx', 'phi2_by_ky']
 			gyro_keys = {}
 			for dim in self.inputs.dimensions.values():
@@ -382,10 +382,8 @@ fi'''
 										gyro_data[run_key]['ql_metric'] = key_data[-1,yi,xi]
 									elif key in ['phi2_by_mode']:
 										gyro_data[run_key]['phi2'] = key_data[:,yi,xi]
-									elif key in ['heat_flux_diff_by_mode']:
-										gyro_data[run_key]['heat_flux_diff'] = key_data[:,:,yi,xi].tolist()
-									elif key in ['part_flux_diff_by_mode']:
-										gyro_data[run_key]['part_flux_diff'] = key_data[:,:,yi,xi].tolist()
+									elif key in ['total_es_part_flux', 'total_apar_part_flux', 'total_bpar_part_flux', 'total_es_heat_flux', 'total_apar_heat_flux', 'total_apar_heat_flux']:
+										gyro_data[f"{run_key[6:]}"][key] = key_data.tolist()
 									elif key in ['epar']:
 										epar_path = f"{sub_dir}/input.epar"
 										epar_data = loadtxt(epar_path)
