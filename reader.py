@@ -3,6 +3,7 @@ from numpy import load, savez, nan, isfinite, array, zeros, linspace
 from .plotting import Plotters
 from .verify_runs import verify_scan
 from .inputs import scan_inputs
+from .fingerprinting import fingerprint
 
 '''
 GYROKINETIC SCAN ANALYSIS
@@ -225,8 +226,8 @@ class myro_read(object):
 	
 	def get_run_list(self, run, keys = '_gyro_keys'):
 		if run == {}:
-                        if keys == '_gyro_keys': return [x for x in self.data['gyro'].keys() if x != 'group']
-                        if keys == '_ideal_keys': return [x for x in self.data['ideal'].keys()]
+			if keys == '_gyro_keys': return [x for x in self.data['gyro'].keys() if x != 'group']
+			if keys == '_ideal_keys': return [x for x in self.data['ideal'].keys()]
 		idlist = []
 		for key, val in run.items():
 			if key in self.data[keys] and val in self.data[keys][key]:
@@ -939,6 +940,9 @@ class myro_read(object):
 		self.single_parameters = self.inputs.single_parameters
 		if verify:
 			self._verify_run()
+
+	def fingerprint(run):
+		return fingerprint(self,run)
 		
 	'''
 	def _return_mf_set(self, psi_id, ky_id, mf = None, mferr = None, mfmax = None, mfmin = None, smin_id = None, smax_id = None, bmin_id = None, bmax_id = None):
