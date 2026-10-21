@@ -612,29 +612,29 @@ class grad_ratio(dimension):
 			print("Error: grad_ratio values outside allowed range (x>=0)")
 			values = [x for x in values if (x>=0)]
 		return values
-tpn/fpn = rat, fpn = tpfp/(rat + 1)
+
 	def edit_nml(self, nml, val):
 		for key in [x for x in nml.keys() if 'species_parameters_' in x]:
 			if nml[key]['type'] == 'electron' and self.option in ['all','electron']:
 				tpfp = nml[key]['tprim'] + nml[key]['fprim']
 				fprim = tpfp/(val+1)
 				nml[key]['fprim'] = fprim
-				nml[key]['tprim'] = fprim*rat
+				nml[key]['tprim'] = fprim*val
 			elif nml[key]['type'] == 'ion' and nml[key]['mass'] == 1 and self.option in ['all','ion','deuterium']:
 				tpfp = nml[key]['tprim'] + nml[key]['fprim']
 				fprim = tpfp/(val+1)
 				nml[key]['fprim'] = fprim
-				nml[key]['tprim'] = fprim*rat
+				nml[key]['tprim'] = fprim*val
 			elif nml[key]['type'] == 'ion' and nml[key]['z'] == 1 and self.option in ['all','ion','tritium']:
 				tpfp = nml[key]['tprim'] + nml[key]['fprim']
 				fprim = tpfp/(val+1)
 				nml[key]['fprim'] = fprim
-				nml[key]['tprim'] = fprim*rat
+				nml[key]['tprim'] = fprim*val
 			elif nml[key]['type'] == 'ion' and self.option in ['all','impurity']:
 				tpfp = nml[key]['tprim'] + nml[key]['fprim']
 				fprim = tpfp/(val+1)
 				nml[key]['fprim'] = fprim
-				nml[key]['tprim'] = fprim*rat
+				nml[key]['tprim'] = fprim*val
 		return nml
 
 dimensions_list = [psiN,beta,beta_prime,shear,ky,theta0,kx,nperiod,ntheta,bakdif,fexpr,delt,vnewk,tprim,fprim,mass,nx,ny,y0,jtwist,cfl,g_exb,qinp,beta,absolute_tolerance,relative_tolerance,write_fluxes,grad_ratio]
