@@ -279,3 +279,43 @@ class equilibrium(object):
 		ax[0].set_ylabel("Pressure ($10^{20}keV m^{-3}$)")
 		ax[0].legend()
 		show()
+
+	def print_params(self, psiN):
+		if not self.pyro:
+			self.load_pyro()
+		pyro = self.pyro
+		pyro.load_local(local_geometry='MillerTurnbull',psi_n=psiN)
+		
+		lg = pyro.local_geometry
+		print(f"r/a: {lg['rho'].m:.3g}")
+		print(f"R_maj/a: {lg['Rmaj'].m:.3g}")
+		print(f"Shift: {lg['shift'].m:.3g}")
+		print(f"q: {lg['q'].m:.3g}")
+		print(f"s_hat: {lg['shat'].m:.3g}")
+		print(f"kappa: {lg['kappa'].m:.3g}")
+		print(f"s_kappa: {lg['s_kappa'].m:.3g}")
+		print(f"zeta: {lg['zeta'].m:.3g}")
+		print(f"s_zeta: {lg['s_zeta'].m:.3g}")
+		print(f"delta: {lg['delta'].m:.3g}")
+		print(f"s_delta: {lg['s_delta'].m:.3g}")
+		print(f"beta: {pyro.norms.beta.m:.3g}")
+		print(f"beta_prime: {lg['beta_prime'].m:.3g}")
+
+		el = pyro.kinetics.species_data['electron']
+		ion = pyro.kinetics.species_data['deuterium']
+		imp = pyro.kinetics.species_data['impurity']
+		print(f"n_e: {el.get_dens(psiN).m/10**20:.3g}")
+		print(f"n_i: {ion.get_dens(psiN).m/10**20:.3g}")
+		print(f"n_c12: {imp.get_dens(psiN).m/10**20:.3g}")
+		print(f"T_e: {el.get_temp(psiN).m:.3g}")
+		print(f"T_i: {ion.get_temp(psiN).m:.3g}")
+		print(f"T_c12: {imp.get_temp(psiN).m:.3g}")
+		print(f"a/L_n_e: {el.get_norm_dens_gradient(psiN).m:.3g}")
+		print(f"a/L_n_i: {ion.get_norm_dens_gradient(psiN).m:.3g}")
+		print(f"a/L_n_c12: {imp.get_norm_dens_gradient(psiN).m:.3g}")
+		print(f"a/L_T_e: {el.get_norm_temp_gradient(psiN).m:.3g}")
+		print(f"a/L_T_i: {ion.get_norm_temp_gradient(psiN).m:.3g}")
+		print(f"a/L_T_c12: {imp.get_norm_temp_gradient(psiN).m:.3g}")
+		print(f"Nu_e: {pyro.local_species['electron']['nu'].m:.3g}")
+		print(f"Nu_i: {pyro.local_species['deuterium']['nu'].m:.3g}")
+		print(f"Nu_c12: {pyro.local_species['impurity']['nu'].m:.3g}")

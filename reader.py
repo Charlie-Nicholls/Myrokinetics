@@ -146,7 +146,7 @@ class myro_read(object):
 			elif key in ['nt']:
 				return self.verify.nts[run_id]
 			elif key in ['growth_rate_ky2','gr_ky2']:
-				return self.data['gyro'][run_id]['growth_rate'] / self.data['gyro'][run_id]['ky']**2
+				return self.data['gyro'][run_id]['growth_rate'] / self.data['gyro'][run_id]['ky']**2 if self.data['gyro'][run_id]['growth_rate'] > 0 else 0
 			else:
 				print(f"ERROR: {key} not found")
 			return None
@@ -432,8 +432,7 @@ class myro_read(object):
 		else:
 			return list(group_keys)[0]
 	
-	def calculate_ql(self,mul=1):
-		#reexclude theta0 when ql calculation is updated in line 322 & 327 & 330 & 56 & plotters
+	def calculate_ql(self,mul=1.5,boundary=1.5):
 		from .quasilinear import QL
 		from uuid import uuid4
 		if 'ky' not in self.dimensions:
@@ -459,10 +458,10 @@ class myro_read(object):
 					self.data['gyro'][run_id]['ql_norm'] = ql_norms[kys.index(self.data['gyro'][run_id]['ky'])]
 					if ky < 0.1:
 						 self.data['gyro'][run_id]['ql_flex'] = 0
-					elif 0.1 <= ky <= 1:
+					elif 0.1 <= ky <= boundary:
 						self.data['gyro'][run_id]['ql_flex'] = self.data['gyro'][run_id]['ql_norm']
 					else:
-						self.data['gyro'][run_id]['ql_flex'] = self.data['gyro'][run_id]['growth_rate']*mul/ky**2
+						self.data['gyro'][run_id]['ql_flex'] = self.data['gyro'][run_id]['growth_rate']*mul/ky**2 if self.data['gyro'][run_id]['growth_rate'] > 0 else 0
 				else:
 					self.data['gyro'][run_id]['ql_norm'] = nan
 					self.data['gyro'][run_id]['ql_flex'] = nan
@@ -941,7 +940,7 @@ class myro_read(object):
 		if verify:
 			self._verify_run()
 
-	def fingerprint(run):
+	def fingerprint(self, run):
 		return fingerprint(self,run)
 		
 	'''

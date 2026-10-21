@@ -11,14 +11,12 @@ default_settings = {"plot_type": "2D",
 		"reader": None,
 		"suptitle": None,
 		"eqbm_style": "title",
-		"contour_type": 0,
 		"x_axis_type": "beta_prime",
 		"y_axis_type": "shear",
 		"z_axis_type": "quasilinear",
 		"z_slider": {"scale": 100, "max": None},
 		"run": {},
-		"contour_value": 'eqbm',
-		"contour_margin_per": 1,
+                "contour": {'value': 'eqbm', 'margin': 1, 'colour': 'b', 'type': 0},
 		"alpha": False,
 		"options": [False,False,False,True,False,False,True],
 		"fontsizes": {"title": 13, "ch_box": 8,"axis": 17,"suptitle": 20},
@@ -270,7 +268,7 @@ class plot_2d(object):
 			
 	def set_contour_type(self, contour_type):
 		if contour_type in [0,1]:
-			self.settings['contour_type'] = contour_type
+			self.settings['contour']['type'] = contour_type
 			self.draw_fig()
 		else:
 			print(f"ERROR: contour type not found, valid styles = {0,1}")
@@ -304,46 +302,54 @@ class plot_2d(object):
 	
 	def set_contour(self, cont_val):
 		if type(cont_val) == str:
-			self.settings['contour_value'] = 'eqbm'
+			self.settings['contour']['value'] = 'eqbm'
 			self.draw_fig()
 		elif type(cont_val) in [float,int]:
-			self.settings['contour_value'] = cont_val
+			self.settings['contour']['value'] = cont_val
 			self.draw_fig()
 		else:
 			print("ERROR: invalid contour_value: valid = 'eqbm' or float/int value")
 	
 	def set_contour_margin(self, marg_val):
 		if 0 < marg_val <= 100:
-			self.settings['contour_margin_per'] = marg_val
+			self.settings['contour']['margin'] = marg_val
 			self.draw_fig()
 		else:
 			print("ERROR: contour_margin_per must be > 0 and <= 100")
 
-	def make_ql_flex(self, flex=None, mul=1):
+	def make_ql_flex(self, flex=None, mul=1.5,boundary=1.5):
 		self.ql_adjustable = True
 		self.ql_scale = None
 		self.settings['z_axis_type'] = 'ql_flex'
 		self.ql_flex(flex=flex,mul=mul)
 
-	def ql_flex(self, flex=None, mul = 40):
+	def ql_flex(self, flex=None, mul=1.5,boundary=1.5):
 		for r in self.reader.get_all_runs():
 			rid = self.reader.get_run_id(r)
 			if rid is not None and flex is not None:
 				self.reader.data['gyro'][rid]['ql_flex'] = flex(r,self.reader,mul=mul)
 			elif rid is not None:
-				self.reader.data['gyro'][rid]['ql_flex'] = self._flex(r,mul=mul)
+				self.reader.data['gyro'][rid]['ql_flex'] = self._flex(r,mul=mul,boundary=boundary)
 		self.calculate_z()
 		self.draw_fig()
 
-	def _flex(self,r,mul=1):
+	def _flex(self,r,mul=1.5,boundary=1.5):
 		ky = r['ky']
 		
 		if ky < 0.1:
 			return 0
-		elif 0.1 <= ky <= 1:
+		elif 0.1 <= ky <= boundary:
 			return self.reader('ql_norm',r)
 		else:
 			return self.reader('growth_rate_ky2',r)*mul
+
+	def rescale(self, val=100):
+		self.settings['ibm_val'] = -1
+		self.calculate_z()
+		self.set_max(self._z_max)
+		self.settings['ibm_val'] = val
+		self.calculate_z()
+		self.draw_fig()
 
 	def make_adjustable(self):
 		self.ql_adjustable = True
@@ -489,7 +495,7 @@ class plot_2d(object):
 		norm = Normalize(vmin=0,vmax=z_max)	
 		self.settings['z_slider']['scale'] = self._sliders['z_slider'].val
 		self.cbar.update_normal(ScalarMappable(norm = norm, cmap = self.cmap))
-		if self['contour_type'] == 1:
+		if self['contour']['type'] == 1:
 			self.ax.contourf(x_axis, y_axis, self.z_axis, cmap = self.cmap, norm = norm)
 		else:
 			self.ax.pcolormesh(x_axis, y_axis, self.z_axis, cmap = self.cmap, norm=norm)
@@ -500,9 +506,9 @@ class plot_2d(object):
 				print("ERRROR: eqbm point outside scan range")
 			else:
 				eqbm_val = grid((x_val,y_val))
-				cont_val = eqbm_val if self['contour_value'] in ['eqbm','EQBM','equilibrium'] else self['contour_value']
-				self.ax.contourf(x_axis, y_axis, self.z_axis, [cont_val-(cont_val*self['contour_margin_per'])/100,cont_val+(cont_val*self['contour_margin_per'])/100], colors = ('b'))
-				handles.append(Line2D([0,1],[0.5,0.5],color='b',label=f"QL = {cont_val:.2f}",visible = True))
+				cont_val = eqbm_val if self['contour']['value'] in ['eqbm','EQBM','equilibrium'] else self['contour']['value']
+				self.ax.contourf(x_axis, y_axis, self.z_axis, [cont_val-(cont_val*self['contour']['margin'])/100,cont_val+(cont_val*self['contour']['margin'])/100], colors = (self['contour']['colour']))
+				handles.append(Line2D([0,1],[0.5,0.5],color=self['contour']['colour'],label=r"$Q_{tot}$"+f" = {cont_val:.2f}",visible = True))
 			
 		if status[0]:
 			xticks = [x+dx/2 for dx,x in zip(diff(x_axis),x_axis)]

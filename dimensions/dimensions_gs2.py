@@ -250,7 +250,7 @@ class vnewk(dimension):
 
 	def sub_validate(self, values):
 		if any([x < 0 for x in values]):
-			print("Error: delt values outside allowed range (x>=0)")
+			print("Error: vnewk values outside allowed range (x>=0)")
 			values = [x for x in values if (x>=0)]
 		return values
 
@@ -599,4 +599,42 @@ class beta(dimension):
 		nml['knobs']['beta'] = val
 		return nml
 
-dimensions_list = [psiN,beta,beta_prime,shear,ky,theta0,kx,nperiod,ntheta,bakdif,fexpr,delt,vnewk,tprim,fprim,mass,nx,ny,y0,jtwist,cfl,g_exb,qinp,beta,absolute_tolerance,relative_tolerance,write_fluxes]
+class grad_ratio(dimension):
+	def __init__(self, values = None, mini = None, maxi = None, num = None, option = None):
+		super().__init__(values = values, mini = mini, maxi = maxi, num = num, option = option)
+
+	name_keys = ['grad_ratio','gradient_ratio']
+	axis_label = r'$T^\prime/n^\prime$'
+	valid_options = ['all','electron','ion','deuterium','tritium','impurity']
+
+	def sub_validate(self, values):
+		if any([x < 0 for x in values]):
+			print("Error: grad_ratio values outside allowed range (x>=0)")
+			values = [x for x in values if (x>=0)]
+		return values
+tpn/fpn = rat, fpn = tpfp/(rat + 1)
+	def edit_nml(self, nml, val):
+		for key in [x for x in nml.keys() if 'species_parameters_' in x]:
+			if nml[key]['type'] == 'electron' and self.option in ['all','electron']:
+				tpfp = nml[key]['tprim'] + nml[key]['fprim']
+				fprim = tpfp/(val+1)
+				nml[key]['fprim'] = fprim
+				nml[key]['tprim'] = fprim*rat
+			elif nml[key]['type'] == 'ion' and nml[key]['mass'] == 1 and self.option in ['all','ion','deuterium']:
+				tpfp = nml[key]['tprim'] + nml[key]['fprim']
+				fprim = tpfp/(val+1)
+				nml[key]['fprim'] = fprim
+				nml[key]['tprim'] = fprim*rat
+			elif nml[key]['type'] == 'ion' and nml[key]['z'] == 1 and self.option in ['all','ion','tritium']:
+				tpfp = nml[key]['tprim'] + nml[key]['fprim']
+				fprim = tpfp/(val+1)
+				nml[key]['fprim'] = fprim
+				nml[key]['tprim'] = fprim*rat
+			elif nml[key]['type'] == 'ion' and self.option in ['all','impurity']:
+				tpfp = nml[key]['tprim'] + nml[key]['fprim']
+				fprim = tpfp/(val+1)
+				nml[key]['fprim'] = fprim
+				nml[key]['tprim'] = fprim*rat
+		return nml
+
+dimensions_list = [psiN,beta,beta_prime,shear,ky,theta0,kx,nperiod,ntheta,bakdif,fexpr,delt,vnewk,tprim,fprim,mass,nx,ny,y0,jtwist,cfl,g_exb,qinp,beta,absolute_tolerance,relative_tolerance,write_fluxes,grad_ratio]

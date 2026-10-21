@@ -29,4 +29,4 @@ class plot(object):
 def open_plot(filename):
 	with open(filename,'r') as f:
 		settings = eval(f.readlines()[0])
-	return Plot(settings=settings)
+	return plot(settings=settings)
