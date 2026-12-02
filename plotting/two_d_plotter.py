@@ -495,6 +495,7 @@ class plot_2d(object):
 		norm = Normalize(vmin=0,vmax=z_max)	
 		self.settings['z_slider']['scale'] = self._sliders['z_slider'].val
 		self.cbar.update_normal(ScalarMappable(norm = norm, cmap = self.cmap))
+		self.cbar.set_label(r"$Q_{tot}$",fontsize=self['fontsizes']['axis'])
 		if self['contour']['type'] == 1:
 			self.ax.contourf(x_axis, y_axis, self.z_axis, cmap = self.cmap, norm = norm)
 		else:

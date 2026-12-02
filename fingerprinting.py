@@ -17,10 +17,15 @@ def fingerprint(reader, run = None, run_id = None, doPrint = True):
 		fun = reader(eig,run)
 		mag = max([abs(x) for x in fun])/max([abs(x) for x in reader('phi',run)])
 		theta = reader('theta',run)
-		absint = abs(trapz(fun,theta))
 		intabs = trapz([abs(x) for x in fun],theta)
-		par = 1 - absint/intabs
-		return mag, par
+		comb = (array(fun) + array(fun[::-1]))/2
+		intabsrev = trapz([abs(x) for x in comb],theta)
+		par = 1 - intabsrev/intabs
+		if par < 0.5:
+			parity = f"{par:.2g} (Even)"
+		else:
+			parity = f"{par:.2g} (Odd)"
+		return mag, parity
 
 	for eig in ['phi','apar','bpar']:
 		fp['magnitude'][eig], fp['parities'][eig] = get_parity(eig)
@@ -32,9 +37,9 @@ def fingerprint(reader, run = None, run_id = None, doPrint = True):
 		fp['direction'] = 'e'
 
 	if doPrint:
-		print(f"{fp['ky']} & {run['shear']} & {run['beta_prime']} & {mf:.3g} ({fp['direction']}) & {fp['parities']['phi']:.2g} & {fp['magnitude']['apar']:.2g} & {fp['parities']['apar']:.2g} & {fp['magnitude']['bpar']:.2g} & {fp['parities']['bpar']:.2g} & MODE\\\\")
+		print(f"{fp['ky']} & {run['shear']} & {run['beta_prime']} & {mf:.3g} ({fp['direction']}) & {fp['parities']['phi']} & {fp['magnitude']['apar']:.2g} & {fp['parities']['apar']} & {fp['magnitude']['bpar']:.2g} & {fp['parities']['bpar']} & MODE\\\\")
 	else:
-                return fp
+		return fp
 	
 	#omegae = -1 * run['ky'] * Te  * fprime
 
