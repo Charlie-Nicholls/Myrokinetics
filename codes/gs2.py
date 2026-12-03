@@ -365,9 +365,12 @@ fi'''
 										gyro_data[run_key][key] = key_data[yi,xi,:].tolist()
 										if key == 'phi':
 											try:
-												absint = abs(trapz(key_data[yi,xi,:],run_data['theta']))
-												intabs = trapz(abs(key_data[yi,xi,:]),run_data['theta'])
-												par = 1 - absint/intabs #Equation taken from arXiv:2401.14260v
+                                                                                                fun = key_data[yi,xi,:]
+                                                                                                intabs = trapz([abs(x) for x in fun],run_data['theta'])
+                                                                                                comb = (array(fun) + array(fun[::-1]))/2
+                                                                                                intabsrev = trapz([abs(x) for x in comb],run_data['theta'])
+                                                                                                par = 1 - intabsrev/intabs
+                                                                                                
 												if str(par) in ['nan','inf','-inf','None']:
 													gyro_data[run_key]['parity'] = None
 												else:
