@@ -50,7 +50,7 @@ source /work/e281/e281/cnicholls/pythenv/bin/activate"""
 			if n_sim is None:
 				n_sim = n_par if n_par < 8 else 8
 			if n_sim > 8:
-				print("Archer supports a maximum of n_sim = 8")
+				print("Archer/Cirrus supports a maximum of n_sim = 8")
 				n_sim = 8
 			os.makedirs(f"{scanner.inputs['data_path']}/submit_files/",exist_ok=True)
 			input_dirs = {}
@@ -68,16 +68,28 @@ source /work/e281/e281/cnicholls/pythenv/bin/activate"""
 				filename = f"gyro_{n}"
 				os.makedirs(f"{scanner.inputs['data_path']}/submit_files/{filename}",exist_ok=True)
 				sbatch_n = sbatch.replace(f"{scanner.inputs['sbatch']['output']}",f"{filename}/{scanner.inputs['sbatch']['output']}_{n}")
-			
-				codes[scanner.inputs['gk_code']].write_pyth_archer2(input_dirs[n], filename)
+				inputfile = open(f"{scanner.inputs['data_path']}/submit_files/{filename}/{filename}.txt",'w')
+				for inp in input_dirs[n]:
+					inputfile.write(f"{inp}\n")
+				inputfile.close()
+				#codes[scanner.inputs['gk_code']].write_pyth_archer2(input_dirs[n], filename)
 			
 				jobfile = open(f"{scanner.inputs['data_path']}/submit_files/{filename}/{filename}.job",'w')
-				jobfile.write(f"""{sbatch_n}
+				jobfile.write(f'''{sbatch_n}
 
 {compile_modules}
 
-python {scanner.inputs['data_path']}/submit_files/{filename}/{filename}.py""")
-			
+TOTAL=$(( SLURM_JOB_NUM_NODES * 72 ))
+INPUT_FILE=\"{scanner.inputs['data_path']}/submit_files/{filename}/{filename}.txt\"
+
+grep -vE \'^\s*(#|$)\' \"$INPUT_FILE\" | xargs -I {{}} -P \"$TOTAL\" \\
+    srun --nodes=1 \\
+         --ntasks=4 \\
+         --cpus-per-task=1 \\
+         --exact \\
+         --hint=nomultithread \\
+         gs2 \"{{}}/gs2.in\"
+''')
 				if n_par > n_sim and n + n_sim < n_par:
 					jobfile.write(f"\nsbatch {scanner.inputs['data_path']}/submit_files/gyro_{n+n_sim}/gyro_{n+n_sim}.job")
 				jobfile.close()

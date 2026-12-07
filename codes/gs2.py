@@ -20,12 +20,12 @@ which gs2
 gs2 --build-config"""
 
 archer2_modules = """module load PrgEnv-gnu
-module load cray-hdf5 cray-netcdf cray-fftw cray-python/3.10.10
+module load cray-hdf5 cray-netcdf cray-fftw cray-python/3.11.7
 export GK_SYSTEM=archer2
 export MAKEFLAGS=-IMakefiles
 ulimit -s unlimited
-export PATH=${PATH}:/work/e281/e281/cnicholls/gs2/bin
-source /work/e281/e281/cnicholls/pythenv/bin/activate
+export PATH=${PATH}:/mnt/nfs/epccfs/projects/e281/e281/cnicholls/gs2/bin
+
 which gs2
 gs2 --build-config"""
 
@@ -187,6 +187,15 @@ class gs2(code):
 			nml['ballstab_knobs'] = {'n_shat': self.inputs['n_shat_ideal'], 'n_beta': self.inputs['n_beta_ideal'], 'shat_min': self.inputs['shat_min'], 'shat_max': self.inputs['shat_max'], 'beta_div': beta_div, 'beta_mul': beta_mul}
 
 		nml['knobs']['wstar_units'] = False
+
+		del(nml['dist_fn_knobs']['adiabatic_option'])
+		nml['field_equations_knobs'] = {'adiabatic_option': 'iphi00=2'}
+
+		del(nml['diagnostics_config'])
+
+		#nml['normalisations_knobs']['lref'] = nml['normalisations_knobs']['aref']
+		#del(nml['normalisations_knobs']['aref'])
+
 		return nml
 	
 	def _get_gyro_input(self, run, nml):
