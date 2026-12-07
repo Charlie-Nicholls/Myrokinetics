@@ -289,17 +289,17 @@ class equilibrium(object):
 		lg = pyro.local_geometry
 		print(f"r/a: {lg['rho'].m:.3g}")
 		print(f"R_maj/a: {lg['Rmaj'].m:.3g}")
-		print(f"Shift: {lg['shift'].m:.3g}")
 		print(f"q: {lg['q'].m:.3g}")
 		print(f"s_hat: {lg['shat'].m:.3g}")
-		print(f"kappa: {lg['kappa'].m:.3g}")
-		print(f"s_kappa: {lg['s_kappa'].m:.3g}")
-		print(f"zeta: {lg['zeta'].m:.3g}")
-		print(f"s_zeta: {lg['s_zeta'].m:.3g}")
-		print(f"delta: {lg['delta'].m:.3g}")
-		print(f"s_delta: {lg['s_delta'].m:.3g}")
 		print(f"beta: {pyro.norms.beta.m:.3g}")
 		print(f"beta_prime: {lg['beta_prime'].m:.3g}")
+		print(f"Shift: {lg['shift'].m:.3g}")
+		print(f"kappa: {lg['kappa'].m:.3g}")
+		print(f"s_kappa: {lg['s_kappa'].m:.3g}")
+		print(f"delta: {lg['delta'].m:.3g}")
+		print(f"s_delta: {lg['s_delta'].m:.3g}")
+		print(f"zeta: {lg['zeta'].m:.3g}")
+		print(f"s_zeta: {lg['s_zeta'].m:.3g}")
 
 		el = pyro.kinetics.species_data['electron']
 		ion = pyro.kinetics.species_data['deuterium']

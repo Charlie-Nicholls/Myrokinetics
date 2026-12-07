@@ -558,6 +558,23 @@ class myro_read(object):
 				LR = nan
 			rid = self.get_run_id(run)
 			self.data['gyro'][rid]['left_right'] = LR
+			
+	def calculate_parity(self):
+		from numpy import trapz
+		for run in self.get_all_runs():
+			try:
+				fun = self('phi',run)
+				theta = self('theta',run)
+				intabs = trapz([abs(x) for x in fun],theta)
+				comb = (array(fun) + array(fun[::-1]))/2
+				intabsrev = trapz([abs(x) for x in comb],theta)
+				par = 1 - intabsrev/intabs
+				
+			except:
+				par = nan
+			rid = self.get_run_id(run)
+			self.data['gyro'][rid]['parity'] = par
+	
 	
 	def calculate_alpha(self):
 		if not self.eqbm:

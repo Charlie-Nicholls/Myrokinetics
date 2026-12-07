@@ -3,7 +3,8 @@ from ..codes import codes
 
 class viking():
 
-	save_modules = """module load Python/3.10.8-GCCcore-12.2.0"""
+	save_modules = """module load Python/3.10.8-GCCcore-12.2.0
+ulimit -s unlimited"""
 
 	sbatch = {
 		'job-name': 'myro',

@@ -11,7 +11,7 @@ default_settings = {"plot_type": "Diag",
 		"var": 'omega',
 		"run": {},
 		"normalisation": "phi",
-		"pi": False,
+		"pi": True,
 		"options": [True],
 		"fontsizes": {"legend": 10,"ch_box": 8,"axis": 11,"title": 13,"suptitle": 20, "verify": 8},
 		"visible": {"op_box": True, "suptitle": True, "title": True, "legend": True, "verify": True, 'absolute': True, 'real': True, 'imag': True},
@@ -206,17 +206,17 @@ class plot_eigen(object):
 			
 			self.ax2.cla()
 			
-			self.ax2.plot(t,real(omega),color=self['colours']['real'],label="mode frequency")
-			self.ax.plot(t,imag(omega),color=self['colours']['imag'],label="growth rate")
+			self.ax2.plot(t,real(omega),color=self['colours']['real'])
+			self.ax.plot(t,imag(omega),color=self['colours']['imag'])
 			
-			self.ax.text(0.01,0.99,f"GR: {self.reader('growth_rate',run):+.2e}\nOmega[-1]: {imag(omega[-1]):+.2e}",ha='left',va='top',transform=self.ax.transAxes,fontsize=self['fontsizes']['legend'])
-			self.ax2.text(0.01,0.99,f"MF: {real(omega[-1]):+.2e}",ha='left',va='top',transform=self.ax2.transAxes,fontsize=self['fontsizes']['legend'])
+			self.ax.text(0.99,0.99,f"GR: {self.reader('growth_rate',run):+.2e}",ha='right',va='top',transform=self.ax.transAxes,fontsize=self['fontsizes']['legend'])#\nOmega[-1]: {imag(omega[-1]):+.2e}
+			self.ax2.text(0.99,0.99,f"MF: {real(omega[-1]):+.2e}",ha='right',va='top',transform=self.ax2.transAxes,fontsize=self['fontsizes']['legend'])
 			self.ax.set_ylabel("Growth Rate",fontsize=self['fontsizes']['axis'])
 			self.ax.set_xlabel(f"Time ({len(t)} steps)",fontsize=self['fontsizes']['axis'])
-			self.ax2.set_ylabel("Mode_Frequency",fontsize=self['fontsizes']['axis'])
+			self.ax2.set_ylabel("Mode Frequency",fontsize=self['fontsizes']['axis'])
 			self.ax2.set_xlabel(f"Time ({len(t)} steps)",fontsize=self['fontsizes']['axis'])
-			self.ax.legend(loc=1)
-			self.ax2.legend(loc=1)
+			#self.ax.legend(loc=1)
+			#self.ax2.legend(loc=1)
 			
 		elif self['var'] in variables:
 			if self.reader(self['var'],run) is None or self.reader('theta',run) is None:
