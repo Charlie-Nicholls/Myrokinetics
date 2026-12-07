@@ -337,6 +337,7 @@ fi'''
 					if 't' not in run_data.keys() or len(run_data['t']) < 3:
 						print(f"Save Error: {sub_dir} has t < 3 or no t")
 						os.system(f"rm {sub_dir}/run.fin")
+						os.system(f"rm {sub_dir}/gs2.out.nc")
 						break
 
 					group_key = run_data['attributes']['id']
