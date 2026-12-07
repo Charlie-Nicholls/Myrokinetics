@@ -43,7 +43,7 @@ class beta_prime(dimension):
 			self.option = 'both'
 		
 	name_keys = ['beta_prime','betap','bp','beta_p','b_p']
-	axis_label = r'$\beta^{\prime}$'
+	axis_label = r'$-\beta^{\prime}$'
 	valid_options = ['both','beta']
 	
 	def sub_validate(self, values):

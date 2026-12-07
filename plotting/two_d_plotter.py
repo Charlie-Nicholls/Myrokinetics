@@ -16,7 +16,7 @@ default_settings = {"plot_type": "2D",
 		"z_axis_type": "quasilinear",
 		"z_slider": {"scale": 100, "max": None},
 		"run": {},
-                "contour": {'value': 'eqbm', 'margin': 1, 'colour': 'b', 'type': 0},
+		"contour": {'value': 'eqbm', 'margin': 1, 'colour': 'b', 'type': 0},
 		"alpha": False,
 		"options": [False,False,False,True,False,False,True],
 		"fontsizes": {"title": 13, "ch_box": 8,"axis": 17,"suptitle": 20},
@@ -25,7 +25,8 @@ default_settings = {"plot_type": "2D",
 			"green": ((0.0, 1, 1),(1.0, 0.0, 0.0)),
 			"blue": ((0.0, 1, 1),(1.0, 0.0, 0.0))},
 		"marker": {"size": 8, "width": 3},
-		"ibm_val": 1000,
+		"ibm_val": 100,
+		"highlights": [],
 }
 
 slider_settings = {"slider_1": {"axis": [0.15, 0.01, 0.5, 0.03]},
@@ -500,6 +501,14 @@ class plot_2d(object):
 			self.ax.contourf(x_axis, y_axis, self.z_axis, cmap = self.cmap, norm = norm)
 		else:
 			self.ax.pcolormesh(x_axis, y_axis, self.z_axis, cmap = self.cmap, norm=norm)
+			if len(self['highlights']) > 0:
+				mask = full((len(self.reader.dimensions[self['x_axis_type']]),len(self.reader.dimensions[self['y_axis_type']])),False)
+				for r in self['highlights']:
+					mask[self.x_axis.index(r[self['x_axis_type']])][self.y_axis.index(r[self['y_axis_type']])] = True
+				mask = mask.transpose()
+				edgecolors = where(mask.revel(),'blue','none')
+				self.ax.pcolormesh(x_axis,y_axis,zeros_like(self.z_axis), facecolor='none', edgecolors=edgecolors,linewidth = 1.5)
+				
 			
 		if status[5]:
 			grid = RegularGridInterpolator([x_axis,y_axis],transpose(self.z_axis))

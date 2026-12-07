@@ -1,4 +1,4 @@
-from numpy import transpose, array, amax, isfinite, full, nan, diff
+from numpy import transpose, array, amax, isfinite, full, nan, diff, where, zeros_like
 from matplotlib.pyplot import subplots, ion, show, Normalize, colorbar, axes, Line2D
 from matplotlib.cm import ScalarMappable
 from matplotlib.widgets import Slider, CheckButtons
@@ -30,6 +30,7 @@ default_settings = {"plot_type": "Scan",
 		"cdict2": {'red': ((0.0, 0.4, 0.4),(0.4999, 0.8, 0.8),(0.50, 1.0, 1.0),(0.5001, 1.0, 1.0),(1.0, 0.9, 0.9)),
 			'green': ((0.0, 0.1, 0.1),(0.4999, 0.6, 0.6),(0.50, 1.0, 1.0),(0.5001, 1.0, 1.0),(1.0, 0.75, 0.75)),
 			'blue': ((0.0, 0.5, 0.5),(0.4999, 0.9, 0.9),(0.50, 1.0, 1.0),(0.5001, 0.7, 0.7),(1.0, 0.0, 0.0))},
+		"highlights": [],
 }
 
 slider_settings = {"slider_1": {"axis": [0.15, 0.01, 0.5, 0.03]},
@@ -207,7 +208,7 @@ class plot_scan(object):
 		self._z_max = max(zs,default=100)
 		
 		if axis_type in ['growth_rate']:
-			self._z_axis_label = r'$\gamma$'
+			self._z_axis_label = "Growth Rate" #r'$\gamma$'
 		elif axis_type in ['growth_rate_norm']:
 			self._z_axis_label = r'$\gamma/k_{y}^{2}$'
 		elif axis_type in ['ql_norm']:
@@ -442,7 +443,6 @@ class plot_scan(object):
 		
 		self.z_axis_gr = z_gr = transpose(z_gr)
 		self.z_axis_mf = z_mf = transpose(z_mf)
-		self.ax[0].set_title(self._z_axis_label,fontsize=self['fontsizes']['title'])
 		
 		if self['gr_slider']['max']:
 			grmax = self._sliders['gr_slider'].val * self['gr_slider']['max']/100
@@ -479,6 +479,18 @@ class plot_scan(object):
 		self.settings['mf_slider']['scale'] = self._sliders['mf_slider'].val
 		self.cbar_mf.update_normal(ScalarMappable(norm = norm_mf, cmap = self.cmap2))
 		self.ax[1].pcolormesh(x_axis, y_axis, z_mf, cmap = self.cmap2, norm = norm_mf)
+
+		self.cbar_gr.set_label(self._z_axis_label,fontsize=self['fontsizes']['axis'])
+		self.cbar_mf.set_label(self._z2_axis_label,fontsize=self['fontsizes']['axis'])
+		
+		if len(self['highlights']) > 0:
+			mask = full((len(self.reader.dimensions[self['x_axis_type']]),len(self.reader.dimensions[self['y_axis_type']])),False)
+			for r in self['highlights']:
+				mask[self.x_axis.index(r[self['x_axis_type']])][self.y_axis.index(r[self['y_axis_type']])] = True
+			mask = mask.transpose()
+			edgecolors = where(mask.ravel(),'blue','none')
+			self.ax[0].pcolormesh(x_axis,y_axis,zeros_like(z_gr), facecolor='none', edgecolors=edgecolors,linewidth = 1.5)
+			self.ax[1].pcolormesh(x_axis,y_axis,zeros_like(z_mf), facecolor='none', edgecolors=edgecolors,linewidth = 1.5)
 		
 		if status[0]:
 			sym_x = []
@@ -601,7 +613,7 @@ class plot_scan(object):
 			self.ax[1].plot(na_x, na_y, 'kX')
 
 		if len(handles) > 0:
-			self.ax[0].legend(ncol = len(handles), handles = handles, bbox_to_anchor= (0,1.02),loc = "lower left", fontsize = self['fontsizes']['title'], frameon = False)
+			self.ax[0].legend(ncol = len(handles), handles = handles, bbox_to_anchor= (0,1.00),loc = "lower left", fontsize = self['fontsizes']['title'], frameon = False)
 			self.ax[0].legend_.set_visible(self['visible']['legend'])
 		
 		self.fig.canvas.draw_idle()

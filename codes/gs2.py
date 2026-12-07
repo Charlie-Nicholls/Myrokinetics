@@ -316,9 +316,9 @@ fi'''
 			
 			for run in runs:
 				if debug:
-                                        f = open("debug.dat",'a')
-                                        f.write(f"Saving {run}\n")
-                                        f.close()
+					f = open("debug.dat",'a')
+					f.write(f"Saving {run}\n")
+					f.close()
 				sub_dir = self.scanner.get_run_directory(run)
 				try:
 					run_data = readnc(f"{sub_dir}/{self.output_name}",only=only)	
@@ -365,12 +365,12 @@ fi'''
 										gyro_data[run_key][key] = key_data[yi,xi,:].tolist()
 										if key == 'phi':
 											try:
-                                                                                                fun = key_data[yi,xi,:]
-                                                                                                intabs = trapz([abs(x) for x in fun],run_data['theta'])
-                                                                                                comb = (array(fun) + array(fun[::-1]))/2
-                                                                                                intabsrev = trapz([abs(x) for x in comb],run_data['theta'])
-                                                                                                par = 1 - intabsrev/intabs
-                                                                                                
+												fun = key_data[yi,xi,:]
+												intabs = trapz([abs(x) for x in fun],run_data['theta'])
+												comb = (array(fun) + array(fun[::-1]))/2
+												intabsrev = trapz([abs(x) for x in comb],run_data['theta'])
+												par = 1 - intabsrev/intabs
+												
 												if str(par) in ['nan','inf','-inf','None']:
 													gyro_data[run_key]['parity'] = None
 												else:
