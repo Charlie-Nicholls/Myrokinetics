@@ -330,7 +330,15 @@ fi'''
 					f.close()
 				sub_dir = self.scanner.get_run_directory(run)
 				try:
-					run_data = readnc(f"{sub_dir}/{self.output_name}",only=only)	
+					if os.path.exists(f"{sub_dir}/{self.output_name}"):
+						run_data = readnc(f"{sub_dir}/{self.output_name}",only=only)
+					else:
+						break
+                                        if 't' not in run_data.keys() or len(run_data['t']) < 3:
+        	                                print(f"Save Error: {sub_dir} has t < 3 or no t")
+	                                        os.system(f"rm {sub_dir}/run.fin")
+                	                        break
+
 					group_key = run_data['attributes']['id']
 					group_data[group_key] = {}
 					for key in group_keys:
