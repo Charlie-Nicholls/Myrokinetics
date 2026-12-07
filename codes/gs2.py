@@ -379,7 +379,6 @@ fi'''
 												comb = (array(fun) + array(fun[::-1]))/2
 												intabsrev = trapz([abs(x) for x in comb],run_data['theta'])
 												par = 1 - intabsrev/intabs
-												
 												if str(par) in ['nan','inf','-inf','None']:
 													gyro_data[run_key]['parity'] = None
 												else:
